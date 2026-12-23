@@ -1,6 +1,8 @@
-# Word to PDF
+# Omnifolio
 
-A small native macOS app (SwiftUI) that turns Word documents, PowerPoint slides and photos into PDFs that are ready to send around: selectable text, clickable links and contents pages, bookmarks, and the document's own page size. It can also convert to Word, PowerPoint or images, and merge files of different types into one. It needs no Microsoft Office: the conversion engine (LibreOffice) is bundled inside the app, text in photos and scans is read by macOS itself, and everything works offline.
+*Every file, one folio.*
+
+Omnifolio (installed as *Word to PDF*) is a small native macOS app (SwiftUI) that turns Word documents, PowerPoint slides and photos into PDFs that are ready to send around: selectable text, clickable links and contents pages, bookmarks, and the document's own page size. It can also convert to Word, PowerPoint or images, and merge files of different types into one. It needs no Microsoft Office: the conversion engine (LibreOffice) is bundled inside the app, text in photos and scans is read by macOS itself, and everything works offline.
 
 - **Drag and drop** files onto the window or the Dock icon, use *Open With*, or click the drop zone (⌘O). Several files at once are fine, and one bad file never hides the others' results.
 - **Input**: Word (`.docx .doc .docm .dotx .dotm .dot .rtf .odt`), PowerPoint (`.pptx .ppt .pptm .ppsx .pps .potx .odp` and variants), photos (HEIC, JPEG, PNG, TIFF, WebP and anything else macOS can open) and PDF.
