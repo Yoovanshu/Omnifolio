@@ -49,6 +49,8 @@ for arch in "${ARCHS[@]}"; do
   cp Resources/Info.plist "$APP/Contents/Info.plist"
   printf 'APPL????' > "$APP/Contents/PkgInfo"
   cp Resources/*.py Resources/SelfTest.docx "$APP/Contents/Resources/"
+  cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
+  cp THIRD-PARTY-NOTICES.txt "$APP/Contents/Resources/"
   cp Icon/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
   ditto "$ENGINE" "$APP/Contents/Resources/LibreOffice.app"
   # The engine is a private helper, not an app of its own: no Dock icon, and it must not register with macOS
@@ -70,6 +72,8 @@ for arch in "${ARCHS[@]}"; do
   mkdir -p "$STAGE"
   ditto "$APP" "$STAGE/$APP_NAME.app"
   ln -s /Applications "$STAGE/Applications"
+  cp LICENSE "$STAGE/License.txt"
+  cp THIRD-PARTY-NOTICES.txt "$STAGE/Third-Party Notices.txt"
   DMG="$BUILD/Omnifolio-$VERSION-${LABEL[$arch]}.dmg"
   hdiutil create -quiet -volname "$APP_NAME" -srcfolder "$STAGE" -fs HFS+ -format ULMO -ov "$DMG"
   rm -rf "$STAGE"

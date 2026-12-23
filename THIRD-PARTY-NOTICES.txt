@@ -1,0 +1,57 @@
+Omnifolio: third-party notices
+
+Omnifolio's own code is under the MIT License (see LICENSE). The app also
+contains LibreOffice 26.2.6.3, as a separate program that it runs to convert
+files. LibreOffice and its parts belong to their own authors and stay under
+their own licenses. The MIT License does not apply to them.
+
+LibreOffice
+  License:      Mozilla Public License 2.0
+  Source code:  https://downloadarchive.documentfoundation.org/libreoffice/old/26.2.6.3/src/
+                (libreoffice-26.2.6.3.tar.xz and libreoffice-dictionaries-26.2.6.3.tar.xz)
+
+LibreOffice contains many other components and fonts. These are the ones under
+the GNU GPL or LGPL, with the exact source packages LibreOffice was built from:
+
+  Poppler, the PDF reader (xpdfimport)            GPL 2
+    https://dev-www.libreoffice.org/src/poppler-26.06.0.tar.xz
+    https://dev-www.libreoffice.org/src/poppler-data-0.4.12.tar.gz
+  Culmus fonts (David, Frank Ruehl, Miriam, Nachlieli CLM)   GPL 2
+    https://dev-www.libreoffice.org/src/culmus-0.140.tar.gz
+  Linux Libertine G and Linux Biolinum G fonts    GPL 2
+    https://dev-www.libreoffice.org/src/e7a384790b13c29113e22e596ade9687-LinLibertineG-20120116.zip
+  GPGME                                           LGPL 2.1
+    https://dev-www.libreoffice.org/src/gpgme-1.24.3.tar.bz2
+  Libassuan                                       LGPL 2.1
+    https://dev-www.libreoffice.org/src/libassuan-3.0.2.tar.bz2
+  Libgpg-error                                    LGPL 2.1
+    https://dev-www.libreoffice.org/src/libgpg-error-1.61.tar.bz2
+  lp_solve                                        LGPL 2.1
+    https://dev-www.libreoffice.org/src/26b3e95ddf3d9c077c480ea45874b3b8-lp_solve_5.5.tar.gz
+  liblangtag                                      LGPL 3 or MPL 2
+    https://dev-www.libreoffice.org/src/liblangtag-0.6.8.tar.bz2
+  Hyphenation patterns for French and Spanish     LGPL (Spanish: or GPL 3, MPL 1.1)
+    in libreoffice-dictionaries-26.2.6.3.tar.xz, above
+
+Every other component, with the name of its source package, is listed in
+  https://github.com/LibreOffice/core/blob/libreoffice-26.2.6.3/download.lst
+and the packages are at https://dev-www.libreoffice.org/src/
+
+License texts
+  The full text of every license ships inside the app, in
+  Omnifolio.app/Contents/Resources/LibreOffice.app/Contents/Resources/
+  (LICENSE, LICENSE.html and NOTICE). In Omnifolio, choose
+  Omnifolio > Licenses.
+
+What was changed
+  LibreOffice is the official build. Parts the app doesn't need were removed,
+  the lists of dictionaries were shortened to match, settings that would show
+  it as an app of its own were changed, and it was signed again. No program
+  code was changed. The scripts that do this are in the tools folder and
+  build.sh at https://github.com/Yoovanshu/Omnifolio. You may replace or modify
+  these components as their licenses allow, and sign the app again.
+
+Names
+  LibreOffice is a trademark of The Document Foundation. Microsoft, Word and
+  PowerPoint are trademarks of Microsoft. Mac and macOS are trademarks of Apple.
+  Omnifolio is an independent project, not affiliated with or endorsed by them.

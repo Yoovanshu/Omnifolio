@@ -69,6 +69,8 @@ These come from LibreOffice, the engine that does the converting:
 
 ## License
 
-Omnifolio is free to use, for personal and commercial work, but it is not open source: © 2026 Yoovanshu, all rights reserved. You can read the code and share the original app, but not sell it, publish modified versions or reuse the code without permission. See [LICENSE](LICENSE).
+Omnifolio's own code is under the [MIT License](LICENSE).
 
-The app contains LibreOffice 26.2.6.3, with unneeded parts removed. LibreOffice is licensed under the Mozilla Public License 2.0, and some of its components and fonts have other open licenses. Their license texts ship inside the app (`Contents/Resources/LibreOffice.app/Contents/Resources/LICENSE*`, `NOTICE`), and the source code is available from [The Document Foundation](https://downloadarchive.documentfoundation.org/libreoffice/old/26.2.6.3/src/). Omnifolio is not affiliated with The Document Foundation, Microsoft or Apple.
+The app also contains LibreOffice 26.2.6.3, with unneeded parts removed. LibreOffice is under the Mozilla Public License 2.0, and some of its components and fonts are under other open licenses, including the GPL and LGPL. They keep their own licenses: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) lists them with links to their source code, and the full license texts ship inside the app (*Omnifolio › Licenses*).
+
+Omnifolio is not affiliated with The Document Foundation, Microsoft or Apple.

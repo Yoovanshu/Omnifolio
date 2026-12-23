@@ -1,42 +1,21 @@
-Omnifolio License
-Copyright (c) 2026 Yoovanshu. All rights reserved.
+MIT License
 
-Omnifolio is free to use, but it is not open source. The author keeps all
-ownership and intellectual property rights in it.
+Copyright (c) 2026 Yoovanshu
 
-"Omnifolio" means the app, its source code, its name and its icon, except for
-the third-party software described in section 5.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-1. What you may do, free of charge
-   - Install and run the app on any number of computers, for personal,
-     educational or commercial work.
-   - Use, share and sell the files you make with it. They are yours.
-   - Share the original, unmodified app or its installer with others, free of
-     charge.
-   - Read the source code, and build it unmodified for your own use.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-2. What you may not do without the author's written permission
-   - Sell, rent or charge for Omnifolio, or include it in a paid product.
-   - Publish or distribute modified versions, or use its source code in other
-     projects.
-   - Remove this notice, or present Omnifolio as your own work.
-   Uses that the law allows regardless of this license, and the viewing and
-   forking that GitHub's Terms of Service allow, are not affected.
-
-3. Ownership
-   This license lets you use Omnifolio. It does not transfer any ownership.
-
-4. No warranty
-   Omnifolio is provided "as is", without warranty of any kind. To the extent
-   the law allows, the author is not liable for any damage or loss arising from
-   its use. Keep copies of important files.
-
-5. Third-party software
-   The app contains LibreOffice, which includes further components and fonts.
-   They belong to their own authors and are covered by their own licenses,
-   mainly the Mozilla Public License 2.0. Nothing in this license limits the
-   rights those licenses give you. See "License" in README.md for where to find
-   them and the LibreOffice source code.
-
-6. Ending
-   If you break these terms, your permission to use Omnifolio ends.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

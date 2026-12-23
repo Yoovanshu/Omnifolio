@@ -18,6 +18,13 @@ struct OmnifolioApp: App {
             }
             CommandGroup(after: .appInfo) {
                 Button("Test Conversion Engine…") { AppDelegate.runSelfTest() }
+                Menu("Licenses") {
+                    Button("Omnifolio") { AppDelegate.openResource("LICENSE.txt") }
+                    Button("Third-Party Notices") { AppDelegate.openResource("THIRD-PARTY-NOTICES.txt") }
+                    Button("LibreOffice and Its Components") {
+                        AppDelegate.openResource("LibreOffice.app/Contents/Resources/LICENSE.html")
+                    }
+                }
             }
         }
     }
@@ -56,6 +63,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Files dropped on the Dock icon or sent via "Open With".
     func application(_ application: NSApplication, open urls: [URL]) {
         Task { @MainActor in ConversionQueue.shared.enqueue(urls) }
+    }
+
+    @MainActor
+    static func openResource(_ path: String) {
+        guard let resources = Bundle.main.resourceURL else { return }
+        NSWorkspace.shared.open(resources.appendingPathComponent(path))
     }
 
     @MainActor
