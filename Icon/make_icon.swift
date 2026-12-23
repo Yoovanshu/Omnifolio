@@ -36,19 +36,6 @@ func rounded(_ r: CGRect, _ rad: CGFloat) -> CGPath {
     CGPath(roundedRect: r, cornerWidth: rad, cornerHeight: rad, transform: nil)
 }
 
-func drawText(_ ctx: CGContext, _ s: String, size: CGFloat, center: CGPoint, kern: CGFloat = 0) {
-    let font = NSFont.systemFont(ofSize: size, weight: .heavy)
-    let attrs: [NSAttributedString.Key: Any] = [
-        .font: font, .foregroundColor: NSColor.white, .kern: kern]
-    let str = NSAttributedString(string: s, attributes: attrs)
-    let w = str.size().width - kern   // trailing kern removed for true centering
-    let baseline = center.y - font.capHeight / 2
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
-    str.draw(at: CGPoint(x: center.x - w / 2, y: baseline + font.descender))
-    NSGraphicsContext.restoreGraphicsState()
-}
-
 func render(px: Int) -> CGImage {
     let ctx = CGContext(data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0,
                         space: srgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -64,108 +51,48 @@ func render(px: Int) -> CGImage {
     }
     func noShadow() { ctx.setShadow(offset: .zero, blur: 0, color: nil) }
 
-    let tiny = px <= 32      // drop fine glyphs
-    let small = px <= 64     // drop text lines
+    /// Fills a shape with a soft shadow and a slightly slanted top-to-bottom gradient.
+    func fill(_ path: CGPath, _ top: UInt32, _ bottom: UInt32, dy: CGFloat = 10, blur: CGFloat = 24, alpha: CGFloat = 0.28) {
+        let b = path.boundingBox
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: -dy * k), blur: blur * k, color: rgb(0x0A1030, alpha))
+        ctx.addPath(path); ctx.setFillColor(rgb(bottom)); ctx.fillPath()
+        ctx.restoreGState()
+        ctx.saveGState()
+        ctx.addPath(path); ctx.clip()
+        ctx.drawLinearGradient(gradient(top, bottom),
+                               start: CGPoint(x: b.minX, y: b.maxY), end: CGPoint(x: b.minX + b.width * 0.3, y: b.minY),
+                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        ctx.restoreGState()
+    }
 
     // ---- Body ----
-    let bodyRect = CGRect(x: 100, y: 100, width: 824, height: 824)
-    let body = squirclePath(bodyRect)
-    ctx.saveGState()
-    shadow(dy: 14, blur: 32, alpha: 0.32)
-    ctx.addPath(body); ctx.setFillColor(rgb(0xE9EDF3)); ctx.fillPath()
-    ctx.restoreGState()
-
-    ctx.saveGState()
-    ctx.addPath(body); ctx.clip()
-    ctx.drawLinearGradient(gradient(0xFAFBFD, 0xDCE2EB),
-                           start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
-    ctx.restoreGState()
-    // hairline edge for definition
-    ctx.saveGState()
+    let body = squirclePath(CGRect(x: 100, y: 100, width: 824, height: 824))
+    fill(body, 0x3B3F8F, 0x1A1C4B, dy: 14, blur: 32, alpha: 0.32)
     ctx.addPath(body); ctx.setStrokeColor(rgb(0x000000, 0.10)); ctx.setLineWidth(2); ctx.strokePath()
-    ctx.restoreGState()
 
-    // ---- Page ----
-    let pl: CGFloat = 302, pr: CGFloat = 722, pb: CGFloat = 220, pt: CGFloat = 800, fold: CGFloat = 120
-    let page = CGMutablePath()
-    page.move(to: CGPoint(x: pl, y: pb + 22))
-    page.addArc(tangent1End: CGPoint(x: pl, y: pb), tangent2End: CGPoint(x: pl + 22, y: pb), radius: 22)
-    page.addArc(tangent1End: CGPoint(x: pr, y: pb), tangent2End: CGPoint(x: pr, y: pb + 22), radius: 22)
-    page.addLine(to: CGPoint(x: pr, y: pt - fold))
-    page.addLine(to: CGPoint(x: pr - fold, y: pt))
-    page.addArc(tangent1End: CGPoint(x: pl, y: pt), tangent2End: CGPoint(x: pl, y: pt - 22), radius: 22)
-    page.closeSubpath()
+    // ---- One coloured sheet per kind of file, fanned out around a point below the page ----
+    let sheets: [(degrees: CGFloat, top: UInt32, bottom: UInt32)] = [
+        (23, 0x4A9BFF, 0x1F63E0),      // documents
+        (11.5, 0x4FD69A, 0x17A673),    // photos
+        (-23, 0xFF6B63, 0xE0322E),     // PDFs
+        (-11.5, 0xFFB145, 0xF47B20),   // presentations
+    ]
+    for sheet in sheets {
+        ctx.saveGState()
+        ctx.translateBy(x: 512, y: 60)
+        ctx.rotate(by: sheet.degrees * .pi / 180)
+        fill(rounded(CGRect(x: -132, y: 270, width: 264, height: 410), 34), sheet.top, sheet.bottom)
+        ctx.restoreGState()
+    }
 
-    ctx.saveGState()
-    shadow(dy: 12, blur: 30, alpha: 0.28)
-    ctx.addPath(page); ctx.setFillColor(rgb(0xFFFFFF)); ctx.fillPath()
-    ctx.restoreGState()
-    ctx.saveGState()
-    ctx.addPath(page); ctx.clip()
-    ctx.drawLinearGradient(gradient(0xFFFFFF, 0xF3F5F8),
-                           start: CGPoint(x: 0, y: pt), end: CGPoint(x: 0, y: pb), options: [])
-    ctx.restoreGState()
-    ctx.saveGState()
-    ctx.addPath(page); ctx.setStrokeColor(rgb(0x000000, 0.08)); ctx.setLineWidth(2); ctx.strokePath()
-    ctx.restoreGState()
-
-    // Folded corner
-    let foldPath = CGMutablePath()
-    foldPath.move(to: CGPoint(x: pr - fold, y: pt))
-    foldPath.addLine(to: CGPoint(x: pr - fold, y: pt - fold + 14))
-    foldPath.addArc(tangent1End: CGPoint(x: pr - fold, y: pt - fold), tangent2End: CGPoint(x: pr - fold + 14, y: pt - fold), radius: 14)
-    foldPath.addLine(to: CGPoint(x: pr, y: pt - fold))
-    foldPath.closeSubpath()
-    ctx.saveGState()
-    shadow(dy: 5, blur: 12, alpha: 0.22)
-    ctx.addPath(foldPath); ctx.setFillColor(rgb(0xE3E7ED)); ctx.fillPath()
-    ctx.restoreGState()
-    ctx.saveGState()
-    ctx.addPath(foldPath); ctx.clip()
-    ctx.drawLinearGradient(gradient(0xF4F6F9, 0xD3D9E2),
-                           start: CGPoint(x: pr - fold, y: pt), end: CGPoint(x: pr, y: pt - fold), options: [])
-    ctx.restoreGState()
-
-    // Text lines
-    if !small {
-        ctx.setFillColor(rgb(0xC7CDD6))
-        let lx: CGFloat = 346
-        for (i, w) in [CGFloat(330), 330, 220].enumerated() {
-            let y = 636 - CGFloat(i) * 62
-            ctx.addPath(rounded(CGRect(x: lx, y: y, width: w, height: 28), 14)); ctx.fillPath()
+    // ---- The page they become ----
+    fill(rounded(CGRect(x: 367, y: 262, width: 290, height: 500), 36), 0xFFFFFF, 0xE9EDF7, dy: 12, blur: 34, alpha: 0.42)
+    if px > 64 {   // too fine for the small sizes
+        ctx.setFillColor(rgb(0xBFC6DA))
+        for (i, width) in [CGFloat(204), 204, 132].enumerated() {
+            ctx.addPath(rounded(CGRect(x: 410, y: 656 - CGFloat(i) * 62, width: width, height: 26), 13)); ctx.fillPath()
         }
-    }
-
-    // ---- PDF band (tag) ----
-    let band = CGRect(x: 268, y: 264, width: 488, height: 190)
-    let bandPath = rounded(band, 38)
-    ctx.saveGState()
-    shadow(dy: 10, blur: 22, alpha: 0.35)
-    ctx.addPath(bandPath); ctx.setFillColor(rgb(0xD93025)); ctx.fillPath()
-    ctx.restoreGState()
-    ctx.saveGState()
-    ctx.addPath(bandPath); ctx.clip()
-    ctx.drawLinearGradient(gradient(0xF0463F, 0xD02A22),
-                           start: CGPoint(x: 0, y: band.maxY), end: CGPoint(x: 0, y: band.minY), options: [])
-    ctx.restoreGState()
-    if !tiny {
-        drawText(ctx, "PDF", size: 142, center: CGPoint(x: band.midX, y: band.midY), kern: 6)
-    }
-
-    // ---- Word badge ----
-    let badge = CGRect(x: 232, y: 668, width: 190, height: 190)
-    let badgePath = rounded(badge, 46)
-    ctx.saveGState()
-    shadow(dy: 10, blur: 22, alpha: 0.38)
-    ctx.addPath(badgePath); ctx.setFillColor(rgb(0x185ABD)); ctx.fillPath()
-    ctx.restoreGState()
-    ctx.saveGState()
-    ctx.addPath(badgePath); ctx.clip()
-    ctx.drawLinearGradient(gradient(0x3A8BE0, 0x1553B3),
-                           start: CGPoint(x: 0, y: badge.maxY), end: CGPoint(x: 0, y: badge.minY), options: [])
-    ctx.restoreGState()
-    if !tiny {
-        drawText(ctx, "W", size: 140, center: CGPoint(x: badge.midX, y: badge.midY))
     }
 
     return ctx.makeImage()!
