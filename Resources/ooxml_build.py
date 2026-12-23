@@ -80,7 +80,7 @@ def doc_props(title):
             '<dc:title>%s</dc:title><dcterms:created xsi:type="dcterms:W3CDTF">%s</dcterms:created>'
             '</cp:coreProperties>' % (esc(title), now))
     app = (XML_HEAD + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
-           '<Application>Word to PDF</Application></Properties>')
+           '<Application>Omnifolio</Application></Properties>')
     return {"docProps/core.xml": core, "docProps/app.xml": app}
 
 

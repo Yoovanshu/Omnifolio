@@ -12,14 +12,14 @@ enum EnginePaths {
 
     /// Nothing is ever written inside the app bundle: that would break its code signature.
     static let supportDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Word to PDF", isDirectory: true)
+        .appendingPathComponent("Omnifolio", isDirectory: true)
     static let profile = supportDir.appendingPathComponent("LibreOfficeProfile", isDirectory: true)
     /// The second engine, used for big batches, needs its own: LibreOffice allows one process per profile.
     static let helperProfile = supportDir.appendingPathComponent("LibreOfficeProfile-2", isDirectory: true)
     static let oneShotProfile = supportDir.appendingPathComponent("LibreOfficeProfile-OneShot", isDirectory: true)
-    static let workDir = FileManager.default.temporaryDirectory.appendingPathComponent("WordToPDF-Work", isDirectory: true)
+    static let workDir = FileManager.default.temporaryDirectory.appendingPathComponent("Omnifolio-Work", isDirectory: true)
     static let logFile = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Logs/Word to PDF/engine.log")
+        .appendingPathComponent("Logs/Omnifolio/engine.log")
 
     static var isInstalled: Bool {
         FileManager.default.isExecutableFile(atPath: soffice.path)
@@ -74,7 +74,7 @@ actor EngineServer {
     /// Starts the engine and waits until LibreOffice is connected and ready.
     static func launch(profile: URL) async throws -> EngineServer {
         guard EnginePaths.isInstalled, let script = EnginePaths.serverScript else {
-            throw Failure.launch("The conversion engine is missing from the app. Reinstall Word to PDF.")
+            throw Failure.launch("The conversion engine is missing from the app. Reinstall Omnifolio.")
         }
         let server = EngineServer()
         try await server.start(script: script, profile: profile)
@@ -87,7 +87,7 @@ actor EngineServer {
             await server.stop()
             if case let Failure.remote(message) = error { throw Failure.launch(message) }
             if case Failure.launch = error { throw error }
-            throw Failure.launch("The conversion engine didn’t start. Quit and reopen Word to PDF.")
+            throw Failure.launch("The conversion engine didn’t start. Quit and reopen Omnifolio.")
         }
         return server
     }

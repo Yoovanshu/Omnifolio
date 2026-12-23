@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Long-running conversion server for "Word to PDF".
+"""Long-running conversion server for "Omnifolio".
 
 Runs under LibreOffice's own bundled Python. It starts one headless soffice with a private
 profile, connects to it over a pipe with UNO, and then answers JSON requests (one per line) on
@@ -146,7 +146,7 @@ def link_contents(doc):
         return 0
 
     styles = doc.getStyleFamilies().getByName("CharacterStyles")
-    plain_style = "WordToPDF Plain Link"
+    plain_style = "Omnifolio Plain Link"
     if not styles.hasByName(plain_style):
         styles.insertByName(plain_style, doc.createInstance("com.sun.star.style.CharacterStyle"))
 
@@ -585,7 +585,7 @@ class Server:
         self._launch()
 
     def _launch(self):
-        self.pipe = "wordtopdf_%d_%d" % (os.getpid(), self.generation)
+        self.pipe = "omnifolio_%d_%d" % (os.getpid(), self.generation)
         pid_file = os.path.join(self.profile, "engine.pid")
         profile_url = "file://" + urllib.parse.quote(self.profile)
         self.proc = subprocess.Popen(

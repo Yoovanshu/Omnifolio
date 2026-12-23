@@ -149,7 +149,7 @@ actor ConversionEngine {
             throw error
         } catch {}
         if case let EngineServer.Failure.launch(message)? = lastFailure as? EngineServer.Failure { throw Failure(message: message) }
-        throw Failure(message: "The conversion engine isn’t working. Quit and reopen Word to PDF, or reinstall it.")
+        throw Failure(message: "The conversion engine isn’t working. Quit and reopen Omnifolio, or reinstall it.")
     }
 
     /// Runs a tiny built-in document through the whole pipeline; used by "Test Conversion Engine…".
@@ -245,7 +245,7 @@ actor ConversionEngine {
     /// `soffice --convert-to pdf`, with its own profile so it can't collide with a half-dead warm engine.
     private func convertOneShot(_ input: URL, token: String, selection: PageSelection?) async throws -> Output {
         guard EnginePaths.isInstalled else {
-            throw Failure(message: "The conversion engine is missing from the app. Reinstall Word to PDF.")
+            throw Failure(message: "The conversion engine is missing from the app. Reinstall Omnifolio.")
         }
         let fm = FileManager.default
         try fm.createDirectory(at: EnginePaths.oneShotProfile, withIntermediateDirectories: true)

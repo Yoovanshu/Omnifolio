@@ -1077,7 +1077,7 @@ class Merger:
         if title:
             catalog[Name("ViewerPreferences")] = N(DisplayDocTitle=True)
         out.set(self.root, catalog)
-        info = out.new(N(Title=text_string(title or ""), Producer=text_string("Word to PDF")))
+        info = out.new(N(Title=text_string(title or ""), Producer=text_string("Omnifolio")))
         share_duplicates(out)
         write(out, path, self.root, info, self.version)
 

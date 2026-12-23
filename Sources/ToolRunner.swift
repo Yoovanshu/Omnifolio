@@ -13,7 +13,7 @@ enum ToolRunner {
     /// `script` is a file in the app's Resources, without ".py". Throws the tool's own message if it reports a problem.
     static func run(_ script: String, _ arguments: [String], timeout: Duration = .seconds(300)) async throws {
         guard let path = EnginePaths.tool(script) else {
-            throw Failure(message: "A part of the app is missing. Reinstall Word to PDF.")
+            throw Failure(message: "A part of the app is missing. Reinstall Omnifolio.")
         }
         let process = Process()
         let output = Pipe()

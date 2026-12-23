@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trims a LibreOffice.app down to what "Word to PDF" needs, headless: Word-family documents (docx, doc,
+"""Trims a LibreOffice.app down to what "Omnifolio" needs, headless: Word-family documents (docx, doc,
 rtf, odt, docm, dotx) -> Writer, PowerPoint-family decks -> Impress, both -> PDF / OOXML export, and
 PDF -> Impress (PDF import) for PDF -> PowerPoint.
 

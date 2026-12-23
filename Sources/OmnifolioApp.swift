@@ -1,11 +1,11 @@
 import SwiftUI
 
 @main
-struct WordToPDFApp: App {
+struct OmnifolioApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        Window("Word to PDF", id: "main") {
+        Window("Omnifolio", id: "main") {
             ContentView()
                 .environmentObject(ConversionQueue.shared)
         }

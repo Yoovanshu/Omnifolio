@@ -2,7 +2,7 @@
 
 *Every file, one folio.*
 
-Omnifolio (installed as *Word to PDF*) is a small native macOS app (SwiftUI) that turns Word documents, PowerPoint slides and photos into PDFs that are ready to send around: selectable text, clickable links and contents pages, bookmarks, and the document's own page size. It can also convert to Word, PowerPoint or images, and merge files of different types into one. It needs no Microsoft Office: the conversion engine (LibreOffice) is bundled inside the app, text in photos and scans is read by macOS itself, and everything works offline.
+Omnifolio is a small native macOS app (SwiftUI) that turns Word documents, PowerPoint slides and photos into PDFs that are ready to send around: selectable text, clickable links and contents pages, bookmarks, and the document's own page size. It can also convert to Word, PowerPoint or images, and merge files of different types into one. It needs no Microsoft Office: the conversion engine (LibreOffice) is bundled inside the app, text in photos and scans is read by macOS itself, and everything works offline.
 
 - **Drag and drop** files onto the window or the Dock icon, use *Open With*, or click the drop zone (⌘O). Several files at once are fine, and one bad file never hides the others' results.
 - **Input**: Word (`.docx .doc .docm .dotx .dotm .dot .rtf .odt`), PowerPoint (`.pptx .ppt .pptm .ppsx .pps .potx .odp` and variants), photos (HEIC, JPEG, PNG, TIFF, WebP and anything else macOS can open) and PDF.
@@ -16,7 +16,7 @@ Omnifolio (installed as *Word to PDF*) is a small native macOS app (SwiftUI) tha
 - **Custom pages**: switch to *Custom* and type e.g. `1-3, 5, 8-` (`8-` means "8 to the end"). The output is named `Name (p1-3,5,8-12).pdf`. Links to pages that were cut are dropped; links between kept pages keep working.
 - **Speed**: the engine stays warm in the background, and a batch of three or more documents uses a second one. A typical document takes about a second or less; the first file after launch waits at most a few seconds. Right after installing, macOS needs a minute or so, once, to set up text recognition; it starts when the app opens, and only photos, scans and picture-only pages wait for it.
 - PDFs are saved next to the original (or in Downloads if that folder is read-only) and never overwrite an existing file unless *Replace existing PDFs* is on. The ✕ clears a result.
-- Options (⚙): open the PDF when done, replace existing PDFs, keep the window on top. *Word to PDF › Test Conversion Engine…* runs a built-in document through the whole pipeline.
+- Options (⚙): open the PDF when done, replace existing PDFs, keep the window on top. *Omnifolio › Test Conversion Engine…* runs a built-in document through the whole pipeline.
 
 **Requirements:** macOS 14 or later. No other software.
 
@@ -50,7 +50,7 @@ These come from LibreOffice, the engine that does the converting:
 
 - The engine is a fixed, bundled LibreOffice release (`tools/fetch-engine.sh` pins the version and checks the publisher's checksum). Updates to macOS, Word or LibreOffice elsewhere can't change how documents convert.
 - Only long-supported public APIs are used. No Apple Events, no private APIs, no access to other apps' data, no permission prompts.
-- Nothing is written inside the app, so its code signature stays valid. The engine's settings live in `~/Library/Application Support/Word to PDF`; its log is `~/Library/Logs/Word to PDF/engine.log`.
+- Nothing is written inside the app, so its code signature stays valid. The engine's settings live in `~/Library/Application Support/Omnifolio`; its log is `~/Library/Logs/Omnifolio/engine.log`.
 - The engine looks after itself: a crashed or stuck engine is replaced and the job retried once; if the warm engine can't be used at all, a one-off conversion takes over; every request has a timeout; it stops after 15 idle minutes to free memory.
 - A document that carries its own fonts can't affect the next one: the engine is replaced right after it, so a file looks the same whatever was converted before.
 - Files that aren't what they claim to be (empty, damaged, locked, wrong extension) get a clear message instead of a garbage PDF.

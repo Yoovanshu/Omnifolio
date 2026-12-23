@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Prepares the conversion engine: takes LibreOffice (downloaded, or from a saved copy), checks it against the
-# publisher's checksum, trims it to what Word-to-PDF needs and re-signs it. The result is
+# publisher's checksum, trims it to what Omnifolio needs and re-signs it. The result is
 # engine/<arch>/LibreOffice.app, which build.sh embeds in the app.
 #
 #   tools/fetch-engine.sh arm64              Apple Silicon

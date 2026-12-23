@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds "Word to PDF.app" with the bundled LibreOffice engine, and a .dmg for each Mac type.
+# Builds "Omnifolio.app" with the bundled LibreOffice engine, and a .dmg for each Mac type.
 #
 #   ./build.sh                 build every engine found in ./engine (arm64 and/or x86_64)
 #   ./build.sh arm64           only Apple Silicon
@@ -9,8 +9,8 @@
 set -euo pipefail
 cd "${0:A:h}"
 
-APP_NAME="Word to PDF"
-EXEC="WordToPDF"
+APP_NAME="Omnifolio"
+EXEC="Omnifolio"
 MIN_OS="14.0"
 BUILD="build"
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resources/Info.plist)
@@ -70,7 +70,7 @@ for arch in "${ARCHS[@]}"; do
   mkdir -p "$STAGE"
   ditto "$APP" "$STAGE/$APP_NAME.app"
   ln -s /Applications "$STAGE/Applications"
-  DMG="$BUILD/Word-to-PDF-$VERSION-${LABEL[$arch]}.dmg"
+  DMG="$BUILD/Omnifolio-$VERSION-${LABEL[$arch]}.dmg"
   hdiutil create -quiet -volname "$APP_NAME" -srcfolder "$STAGE" -fs HFS+ -format ULMO -ov "$DMG"
   rm -rf "$STAGE"
   echo "✓ $APP"

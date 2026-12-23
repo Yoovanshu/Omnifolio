@@ -1,4 +1,4 @@
-// make_icon.swift — procedurally draws the "Word to PDF" app icon.
+// make_icon.swift — procedurally draws the "Omnifolio" app icon.
 // Usage: swiftc -O make_icon.swift -o make_icon && ./make_icon [outdir]
 // Writes AppIcon.iconset/ into outdir (default: current directory).
 import AppKit

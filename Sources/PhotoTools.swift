@@ -87,7 +87,7 @@ enum PhotoTools {
 
     static func makePDF(from photo: URL, title: String, to pdf: URL) async throws {
         let source = try open(photo)
-        let info = [kCGPDFContextTitle: title, kCGPDFContextCreator: "Word to PDF"] as CFDictionary
+        let info = [kCGPDFContextTitle: title, kCGPDFContextCreator: "Omnifolio"] as CFDictionary
         guard let context = CGContext(pdf as CFURL, mediaBox: nil, info) else { throw unwritable }
         for index in frames(of: source) {
             try Task.checkCancellation()

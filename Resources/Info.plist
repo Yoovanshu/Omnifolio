@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>Word to PDF</string>
+	<string>Omnifolio</string>
 	<key>CFBundleDisplayName</key>
-	<string>Word to PDF</string>
+	<string>Omnifolio</string>
 	<key>CFBundleIdentifier</key>
 	<string>app.wordtopdf.WordToPDF</string>
 	<key>CFBundleExecutable</key>
-	<string>WordToPDF</string>
+	<string>Omnifolio</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundlePackageType</key>
@@ -17,7 +17,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>3.0</string>
 	<key>CFBundleVersion</key>
-	<string>4</string>
+	<string>5</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleDevelopmentRegion</key>
