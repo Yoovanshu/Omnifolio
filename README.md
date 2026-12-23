@@ -1,6 +1,10 @@
+<img src="docs/icon.png" width="128" alt="Omnifolio icon">
+
 # Omnifolio
 
 *Every file, one folio.*
+
+**[Download for Mac](https://github.com/Yoovanshu/Omnifolio/releases/latest)** (Apple silicon, macOS 14 or later, free)
 
 Omnifolio is a small native macOS app (SwiftUI) that turns Word documents, PowerPoint slides and photos into PDFs that are ready to send around: selectable text, clickable links and contents pages, bookmarks, and the document's own page size. It can also convert to Word, PowerPoint or images, and merge files of different types into one. It needs no Microsoft Office: the conversion engine (LibreOffice) is bundled inside the app, text in photos and scans is read by macOS itself, and everything works offline.
 
@@ -18,7 +22,13 @@ Omnifolio is a small native macOS app (SwiftUI) that turns Word documents, Power
 - PDFs are saved next to the original (or in Downloads if that folder is read-only) and never overwrite an existing file unless *Replace existing PDFs* is on. The ✕ clears a result.
 - Options (⚙): open the PDF when done, replace existing PDFs, keep the window on top. *Omnifolio › Test Conversion Engine…* runs a built-in document through the whole pipeline.
 
-**Requirements:** macOS 14 or later. No other software.
+## Install
+
+1. Download the `.dmg` from the [latest release](https://github.com/Yoovanshu/Omnifolio/releases/latest), open it, and drag Omnifolio to Applications.
+2. Open Omnifolio. The first time, macOS blocks it, because the app isn't notarized by Apple (that needs a paid developer account).
+3. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. That's needed only once.
+
+It needs a Mac with an Apple chip (M1 or newer) and macOS 14 or later. No other software.
 
 ## Build
 
@@ -29,10 +39,6 @@ tools/fetch-engine.sh x86_64    # (Intel Macs)
 ```
 
 Needs only the Xcode Command Line Tools. `NO_DMG=1 ./build.sh arm64` builds just the app, for quick tests.
-
-## Sharing
-
-Send the `.dmg` that matches the other Mac (about 115–125 MB each) (`…-AppleSilicon.dmg` or `…-Intel.dmg`; Apple menu › About This Mac shows the chip). The app is signed ad-hoc and not notarized by Apple (that needs a paid developer account), so the first time it's opened macOS blocks it: open **System Settings › Privacy & Security** and click **Open Anyway**. That's needed only once.
 
 ## Known limits
 
@@ -61,4 +67,8 @@ These come from LibreOffice, the engine that does the converting:
 
 `Sources/Converter.swift` picks the route for each pair of formats and `Sources/ConversionQueue.swift` runs the batch or the merge list. `PhotoTools.swift`, `TextRecognizer.swift` and `PageImages.swift` handle photos, text recognition (Apple's Vision) and page pictures. Three small Python tools, using only the standard library, do the file surgery: `ooxml_build.py` writes Word and PowerPoint files, `ooxml_merge.py` joins them, and `pdf_tools.py` joins PDFs and adds text layers without redrawing any page.
 
-LibreOffice is licensed under the Mozilla Public License 2.0; its license and notice files ship inside the app (`Contents/Resources/LibreOffice.app/Contents/Resources/LICENSE*`, `NOTICE`).
+## License
+
+Omnifolio is free to use, for personal and commercial work, but it is not open source: © 2026 Yoovanshu, all rights reserved. You can read the code and share the original app, but not sell it, publish modified versions or reuse the code without permission. See [LICENSE](LICENSE).
+
+The app contains LibreOffice 26.2.6.3, with unneeded parts removed. LibreOffice is licensed under the Mozilla Public License 2.0, and some of its components and fonts have other open licenses. Their license texts ship inside the app (`Contents/Resources/LibreOffice.app/Contents/Resources/LICENSE*`, `NOTICE`), and the source code is available from [The Document Foundation](https://downloadarchive.documentfoundation.org/libreoffice/old/26.2.6.3/src/). Omnifolio is not affiliated with The Document Foundation, Microsoft or Apple.
