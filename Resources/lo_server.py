@@ -28,8 +28,10 @@ import time
 import traceback
 import urllib.parse
 import zipfile
+import zlib
 
 import uno
+from com.sun.star.awt import Size
 from com.sun.star.beans import PropertyValue
 
 
@@ -558,6 +560,90 @@ class SlideReader:
         return [{"type": "table", "header": True, "rows": rows}] if rows else []
 
 
+def keep_chart_shapes(doc):
+    """LibreOffice draws a chart at its default size of 16 x 9 cm until told otherwise, and then stretches the
+    drawing over the space the chart has in the document: circles become ovals and letters get wide. Give each
+    chart its real size. Returns how many charts there are."""
+    objects = doc.getEmbeddedObjects()
+    charts = []
+    for name in objects.getElementNames():
+        frame = objects.getByName(name)
+        size = frame.Size                          # read before the chart is woken
+        chart = frame.getEmbeddedObject()
+        if chart is not None and chart.supportsService("com.sun.star.chart2.ChartDocument"):
+            charts.append((chart, size.Width - frame.LeftBorderDistance - frame.RightBorderDistance,
+                           size.Height - frame.TopBorderDistance - frame.BottomBorderDistance))
+    for chart, width, height in charts:            # only once all are awake: waking one can reset another
+        if width > 0 and height > 0:
+            chart.setVisualAreaSize(1, Size(width, height))
+    return len(charts)
+
+
+# -- selectable text in charts ---------------------------------------------------------------------------
+#
+# In a tagged PDF, LibreOffice marks a chart or drawing as one Figure. Its words are real text, but Preview (and
+# everything else that uses Apple's PDF reader) treats a Figure as a picture, so they can't be selected, copied or
+# searched. A Figure with words in it is therefore marked as a Div instead, which keeps its description for screen
+# readers. Real pictures stay Figures. The new mark is as long as the old one, so nothing else in the file moves.
+
+CHARTS_AWAKE = 2000
+FIGURE, DIV = b"/S/Figure", b"/S/Div   "
+
+
+def free_figure_text(path):
+    """Returns how many figures had words in them."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if FIGURE not in data:
+        return 0
+    starts = {int(m.group(1)): m.end() for m in re.finditer(rb"(?:^|\n)(\d+) 0 obj\n", data)}
+
+    def stream(number):
+        end = data.index(b"endobj", starts[number])
+        begin = data.index(b"stream", starts[number], end)
+        return zlib.decompressobj().decompress(data[data.index(b"\n", begin) + 1:])
+
+    forms = {}
+
+    def has_words(content, depth=0):
+        if re.search(rb"\bBT\b", content):
+            return True
+        for name in re.findall(rb"/(\w+) Do\b", content):           # see-through parts are drawn as separate forms
+            if name not in forms:
+                forms[name] = False
+                found = re.search(rb"/" + name + rb" (\d+) 0 R", data)
+                number = int(found.group(1)) if found else None
+                if number in starts and b"/Subtype/Form" in data[starts[number]:starts[number] + 400] and depth < 4:
+                    forms[name] = has_words(stream(number), depth + 1)
+            if forms[name]:
+                return True
+        return False
+
+    wordy = set()                                                   # (page object, marked content number)
+    for page, start in starts.items():
+        if not data.startswith(b"<</Type/Page/", start):
+            continue
+        found = re.search(rb"/Contents (\d+) 0 R", data[start:data.index(b"endobj", start)])
+        if found:
+            for mark, content in re.findall(rb"/Figure<</MCID (\d+)>>BDC(.*?)EMC", stream(int(found.group(1))), re.S):
+                if has_words(content):
+                    wordy.add((page, int(mark)))
+    changes = []
+    position = data.find(FIGURE)
+    while wordy and position >= 0:
+        element = data[position:data.index(b"endobj", position)]
+        page, kids = re.search(rb"/Pg (\d+) 0 R", element), re.search(rb"/K\s*\[([\d ]*)\]", element)
+        if page and kids and any((int(page.group(1)), int(k)) in wordy for k in kids.group(1).split()):
+            changes.append(position)
+        position = data.find(FIGURE, position + 1)
+    if changes:
+        with open(path, "r+b") as f:
+            for position in changes:
+                f.seek(position)
+                f.write(DIV)
+    return len(changes)
+
+
 class Server:
     def __init__(self, soffice, profile):
         self.soffice = soffice
@@ -640,11 +726,27 @@ class Server:
                 ctx = resolver.resolve(url)
                 self.ctx = ctx
                 self.desktop = ctx.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", ctx)
+                self._keep_charts_awake()
                 return
             except Exception as e:  # not listening yet
                 last = e
                 time.sleep(0.15)
         raise RuntimeError("couldn't connect to soffice: %s" % last)
+
+    def _keep_charts_awake(self):
+        """By default only 20 charts stay loaded; the others are dropped and lose the size we gave them."""
+        try:
+            provider = self.ctx.ServiceManager.createInstanceWithContext(
+                "com.sun.star.configuration.ConfigurationProvider", self.ctx)
+            for part in ("Writer", "DrawingEngine"):
+                node = provider.createInstanceWithArguments(
+                    "com.sun.star.configuration.ConfigurationUpdateAccess",
+                    (prop("nodepath", "/org.openoffice.Office.Common/Cache/" + part),))
+                if node.OLE_Objects != CHARTS_AWAKE:
+                    node.OLE_Objects = CHARTS_AWAKE
+                    node.commitChanges()
+        except Exception:
+            log("chart cache unchanged:", traceback.format_exc())
 
     def _terminate_soffice(self):
         if self.proc is None:
@@ -717,6 +819,10 @@ class Server:
                 pass
         self.filled = 0
         if not slides:
+            try:
+                keep_chart_shapes(doc)
+            except Exception:
+                log("chart shapes skipped:", traceback.format_exc())
             try:     # before counting pages: a filled-in list makes the document longer
                 self.filled = refresh_empty_contents(doc)
             except Exception:
@@ -787,6 +893,10 @@ class Server:
                 # e.g. page numbering that restarts makes the engine's page count differ from the PDF's
                 raise RuntimeError("Couldn’t export those pages from this document. Try all pages, or another range.")
             raise
+        try:
+            free_figure_text(path)
+        except Exception:
+            log("chart text skipped:", traceback.format_exc())
         return {"linked": linked, "filled": self.filled}
 
     def save(self, path, fmt):
